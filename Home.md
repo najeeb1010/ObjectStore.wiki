@@ -11,12 +11,13 @@ ObjectStore is an object versioning, dependency management, and cascading event 
 
 The endeavor has been to make the library as declarative as possible, which it does more or less without any explicit code on the part of the client. In that sense it is a tad opinionated.
 
-To understand point (3) better, for instance, let's take the example of a simple class ecosystem in an ecommerce scenario like so:
+To understand this better, for instance, we will take the example of a simple class ecosystem in an ecommerce scenario like as listed below.
 
-Classes
 1. Tax
 1. Category
 1. Product
+
+Other than these classes, we will also be using a couple of other simple classes like Person and Student to understand some of the other concepts embodied in this library.
 
 The _Tax_ class encapsulates every thing to do with taxation; the _Category_ class represents product categories; while the _Product_ class is the analog of an actual product. In this rather simple example, we assume that all categories have one or more taxes associated with them, and every product falls into exactly one category.
 
