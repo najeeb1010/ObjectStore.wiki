@@ -494,15 +494,24 @@ The test project (`ObjectStore.Tests`) has a base class from which all tests sui
 I have employed reflection as well as concepts like IL interweaving extensively throughout the library.
 
 ### Caution
-One final word: let me reiterate that there are still way too many bugs in the code which I have yet to identify. Other than these hidden bugs which I am not aware of as I write this, you should also bear in mind that I have checked in this code even though the test suite is far from complete.
+A few things to keep in mind:
+1. One final word: let me reiterate that there are still way too many bugs in the code which I have yet to identify. Other than these hidden bugs which I am not aware of as I write this, you should also bear in mind that I have checked in this code even though the test suite is far from complete.
 
-Yet another thing to bear in mind is that the code as it currently stands is not terribly efficient: I code as I think, and it is often that after I have implemented a feature, I realize it may not be so feasible after all, and I need to backtrack. Thusly, the code will not win many prizes for being clean and readable. Code review and cleaning is a chore that needs to be done, and I hope to be able to do this as and when I get around to doing it.
+1. The code as it currently stands is not terribly efficient: I code as I think, and it is often that after I have implemented a feature, I realize it may not be so feasible after all, and I need to backtrack. Thusly, the code will not win many prizes for being clean and readable. Code review and cleaning is a chore that needs to be done, and I hope to be able to do this as and when I get around to doing it.
 
-Yet another thing is that my code uses the K&R formatting style, which is "non-standard" in the .Net world. This is a throwback from my C++ days when I would code in the vi editor and conserving every possible line was of immense value. I just cannot shake it off. So in case my coding style gives you the jitters, I would recommend that you change the code format to a style more consistent with, well, your style.
+1. ObjectStore uses the K&R formatting style, which is "non-standard" in the .Net world. This is a throwback from my C++ days when I would code in the vi editor and conserving every possible line was of immense value. I just cannot shake it off. So in case my coding style gives you the jitters, I would recommend that you change the code format to a style more consistent with, well, your style.
 
-Yet another thing to note is that I am considering how to make this library work with generics so that we can rid the client code of all the casting that I have had to do. Though this will be done eventually and not immediately.
+### Roadmap
+1. I will later separate the concrete persistence engine modules into separate projects so that a concretely implemented  persistence DLL can be "dropped" into an `engines/` folder and the ObjectStore library will then dynamically load that engine from there, so that there is no need to re-compile the ObjectStore library each time a new persistence engine is added.
 
-### Credits & Attributions
-I have used [the Fody library](https://github.com/Fody/Fody) in ObjectStore. Fody is released under the MIT license. You can read it here: [Fody License.txt](https://github.com/Fody/Fody/blob/master/License.txt)
+1. I am considering how to make this library work with generics so that we can rid the client code of all the casting that I have had to do. Though this will be done eventually and not immediately.
 
-While you are free to use the Fody library as you see fit, it should be noted that -- in the interests of legalities -- you are obliged to include Fody's license at the link above each time you use this library or create a derivative product, along with ObjectStore library's license as well, of course.
+### Licenses, Credits, Attributions
+ObjectStore has been released under the Apache license.
+
+I have used the following 3rd-party libraries in ObjectStore:
+1. [Newtonsoft Json](https://github.com/JamesNK/Newtonsoft.Json) released under the MIT license. You can read [Newtonsoft's license here](https://github.com/JamesNK/Newtonsoft.Json/blob/master/LICENSE.md)
+1. [Fody](https://github.com/Fody/Fody) in ObjectStore. Fody which is also released under the MIT license. You can read [Fody's license here:](https://github.com/Fody/Fody/blob/master/License.txt)
+1. I have used NUnit for the test project, though I am a bit confused about their license. You can read their license(s) [here](https://github.com/nunit/docs/wiki/License), [here](http://nunit.org/docs/2.5.10/license.html), and [here](https://github.com/nunit/nunit/blob/master/LICENSE.txt). However, all their licenses seem to be pretty liberal, so no worries there. (Though I should add that I am not a lawyer, so read it yourself and figure it out.)
+
+While you are free to use the any of these libraries as you see fit, it should be noted that -- in the interests of legalities -- you are obliged to include all 3rd-party licenses at the link above each time you use any of these libraries or create a derivative product, along with ObjectStore library's license as well, of course.
