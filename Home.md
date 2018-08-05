@@ -33,29 +33,28 @@ Sidebar: Please note that this library is still alpha. Which essentially means t
 
 We will use a simple Person data transfer object-type class to demo this concept. To this end, we create a Person DTO class like so:
 
-`
-[Serializable]
+`[Serializable]
 public class PersonDto : ObjectDto {
     public PersonDto () : base ("R") {
-        }
+    }
 
-        [Unique]
-        public string FullName { get; set; }
-        public DateTime DoB { get; set; }
+    [Unique]
+    public string FullName { get; set; }
+    public DateTime DoB { get; set; }
 
-        public override string ToString () {
-            string ftr = "Obj: `{0}` / Version#: `{1}` / WhenAdded: `{2}` / Full name: `{3}` / DoB: `{4}`";
-            return string.Format (ftr, WhoAmI (), VersionIndex, WhenAdded, FullName, DoB);
-        }
+    public override string ToString () {
+        string ftr = "Obj: `{0}` / Version#: `{1}` / WhenAdded: `{2}` / Full name: `{3}` / DoB: `{4}`";
+        return string.Format (ftr, WhoAmI (), VersionIndex, WhenAdded, FullName, DoB);
+    }
 
-        public override ObjectDto OnPrincipalObjectUpdated (ObjectDto updatedPrincipalObj, string optionalArg) {
-            // Do whatever you need to do here to manage this change.
-            // Do NOT attempt to save this object, else it will result in undefined behaviour; just manage
-            // the change in the object and that's it. The library will ensure that the object is auto-saved.
-            // Avoid doing any disk/network io here.
+    public override ObjectDto OnPrincipalObjectUpdated (ObjectDto updatedPrincipalObj, string optionalArg) {
+        // Do whatever you need to do here to manage this change.
+        // Do NOT attempt to save this object, else it will result in undefined behaviour; just manage
+        // the change in the object and that's it. The library will ensure that the object is auto-saved.
+        // Avoid doing any disk/network io here.
 
-            return this;
-        }
+        return this;
+    }
 }
 `
 
@@ -63,7 +62,7 @@ All business data objects that would like to avail of the library need to inheri
 
 Every single Dto class that your business case dictates needs to implement the abstract method, `OnPrincipalObjectUpdated` from the `ObjectDto` class, which declares two parameters, the first being the principal object that is responsible for this method getting called, and the other being any optional string that may have been specified by the client pertaining to that particular dependency.
 
-Every business data transfer and processing class (I will simply refer to them as _DTO_s henceforth) also needs to define a unique property, the value of which will not be repeated across any other object of that class. This property can (currently) be a `string`, an `int`, or just about any other primitive type. In the case of the `PersonDto` class above, we have declared `FullName` to be the unique property for that class.
+Every business data transfer and processing class (I will simply refer to them as _DTOs_ henceforth) also needs to define a unique property, the value of which will not be repeated across any other object of that class. This property can (currently) be a `string`, an `int`, or just about any other primitive type. In the case of the `PersonDto` class above, we have declared `FullName` to be the unique property for that class.
 
 ### Creating Object Versions
 
@@ -97,24 +96,26 @@ PersonDto person = new PersonDto () {
 }.SetObjectAsReady ("First commit for Mr. Lincoln!") as PersonDto;
 `
 
-The method `SetObjectAsReady` returns an `ObjectDto`, thus the need for the cast ("`as PersonDto`").
+The method `SetObjectAsReady` returns an `ObjectDto`, hence the need for a cast ("`as PersonDto`").
 
-That's it: the library will save that as the first version of this object the moment you set it as _ready_. As mentioned earlier, we try to be as declarative as possible: the moment the object is flagged as ready, it is saved as the very first version, and thus there is no need to explicitly call any method like, for instance, `Save()` as one would presume.
+That's it: the library will save that as the first version of this object. As mentioned earlier, we try to be as declarative as possible: when the object is flagged as _ready_, it is saved as its very first version. As such, there is no need to explicitly call any method like, for instance, `Save()` as one would presume.
 
-Thenceforth, every single change that you make to the object will result in a new version of that object getting saved. Thus, for instance, a single change like
+Thenceforth, every single change made to the object will result in a new version of that object getting persisted. For instance, a single change like
 
 `person.FullName = "Thomas Jefferson";`
 
-will immediately result in the object getting saved as the current object's subsequent version.
+will immediately result in the object getting saved as the current object's subsequent version with the `FullName` property taking the value as specified in the main program.
 
 You may also add a comment before making the change like so:
 
+`
 person.VersionComment = "Changing one president's details with another's.";
 person.FullName = "Thomas Jefferson";
+`
 
 And the modification will be saved as the next object version along with the comment as specified.
 
-Of course, there is also the case of a single modification to any object resulting in a state of inconsistency; in our case, for instance, the new object version will have saved one president's name with another's birth date. For this, you can do an atomic modification like so:
+Of course, there is also the case of a single modification to any object resulting in a state of inconsistency; in our case, for example, the new object version will have saved one president's name with another's birth date. For this, you can do an _atomic modification_ like so:
 
 `
 string comment = "Changing one president's details with another's.";
@@ -125,13 +126,14 @@ bool result = person.ModifyAtomic<PersonDto> (() => {
 }, comment);
 `
 
-Or if you have defined a function for that:
+Or if you have explicitly defined a function for that:
 
 `
 string comment = "Changing one president's details with another's.";
 bool result = person.ModifyAtomic<PersonDto> (ModifyAtomically, comment);
 
 private bool ModifyAtomically (PersonDto person) {
+
     person.FullName = "Thomas Jefferson";
     person.DoB = new DateTime (1743, 4, 13);
 
@@ -148,10 +150,12 @@ You can later retrieve:
 1. the head version;
 1. the N-eth version
 
-To this end, you will need to use the static `OdCepManager` class -- which stands for Object Dependency & Cascading Events Propagation Manager -- like so. (It should be noted that version indexes for all objects are zero-based.)
+To this end, you will need to use the static `OdCepManager` class -- which stands for the very imaginatively named _Object Dependency & Cascading Events Propagation Manager_ -- like so. (It should be noted that version indexes for all objects are zero-based.)
 
-`// Get 1-eth version:
-PersonDto p1 = (PersonDto) OdCepManager.Versioning.GetNEthVersion (typeof (PersonDto), person.Uuid, 1, out string comment);`
+`
+// Get 1-eth version:
+PersonDto p1 = (PersonDto) OdCepManager.Versioning.GetNEthVersion (typeof (PersonDto), person.Uuid, 1, out string comment);
+`
 
 Or if you are not interested in the comment:
 
@@ -185,7 +189,7 @@ PersonDto p1 = new PersonDto () {
 `
 
 ***
-Sidebar: It is not a requirement to specify a comment each time you save an object, or should I say when the object is implicitly getting saved, as in the code immediately above. In the event that you don't pass along a comment of your own, the library will add its own comments from its internal list of comment templates. More on this later when we talk of object dependencies and cascading event notifications.
+Sidebar: It is not a requirement to specify a comment each time you save an object, or should I say when the object is implicitly saved, as in the code samples listed here. In the event that you don't pass along a comment of your own, the library will add its own comments from its internal list of comment templates. More on this later when we talk of object dependencies and cascading event notifications.
 ***
 
 You can then add another `PersonDto` object like so:
@@ -219,7 +223,7 @@ will complain during runtime, like so:
 
 You may not change the value later to another value which collides with another object with the same value as its unique attribute. Thus,
 
-`p3.FullName = "Mike"; // same value as p1.FullName`
+`p3.FullName = "Mike"; // same value as that of p1.FullName`
 
 will also result in a similar exception.
 
@@ -235,7 +239,7 @@ Please note that every ObjectDto class _must_ have exactly one unique property. 
 
 ### Unique Index-Based Retrieval
 
-You can also retrieve an object by querying for a specific, unique value on its unique property like so.
+You can also retrieve an object by querying for a specific value on its unique property like so.
 
 `
 // This line should return the UUID of p2:
@@ -246,13 +250,13 @@ PersonDto retrObj = (PersonDto) OdCepManager.Versioning.GetHeadVersion (typeof (
 
 ### Object Dependencies
 
-You can also specify object dependencies so that any modification made to an object should immediately result in all objects dependent upon its state getting informed about that change. That is, any change made an object ("principal") should cascade across the entire hierarchy of objects directly or indirectly affected by that change ("dependents"). Harking back to our ecommerce example from the introduction, let's take the example of an ecosystem of classes like taxes, categories, and products.
+You can also specify object dependencies so that any modification made to an object should immediately result in all objects dependent upon its state getting informed about that change. That is, any change made an object ("principal") should cascade across the entire hierarchy of objects directly or indirectly affected by that change ("dependents"). Harking back to our ecommerce example from the introduction, let's take the example of an ecosystem of classes as analogs of real world concepts like taxes, categories, and products.
 
 Event dependencies for these classes would typically be as embodied in the statement below.
 
 Tax => Category => Product
 
-Any modification made to a Tax object should percolate down to all Category class objects which are directly affected by that change, and these changes themselves should further flow down to the Product class objects for those categories, and so on all the way down the entire dependency tree. To this end, we can say that a Tax object is the _principal_ of one or more Category objects, or stated vice versa, Category objects are its _dependents_. Furthermore, Product objects are _dependents_ of Category objects.
+Any modification made to a `Tax` object should percolate down to all `Category` objects which are directly affected by that change, and these changes themselves should further flow down to the Product `objects` for those categories, and so on all the way down the entire dependency tree. To this end, we can say that a `Tax` object is the _principal_ of one or more `Category` objects, or stated vice versa, `Category` objects are its _dependents_. Going further, `Product` objects are _dependents_ of `Category` objects.
 
 All three classes are listed below.
 
@@ -263,6 +267,7 @@ public class TaxDto : ObjectDto {
     }
 
     [Unique]
+
     public string TaxTitle { get; set; }
     public decimal Rate { get; set; }
 
@@ -364,11 +369,8 @@ TaxDto t3 = new TaxDto () {
     TaxTitle = "GST for All Color Widgets",
     Rate = 5,
 }.SetObjectAsReady () as TaxDto;
-`
 
-`
 // And then the category objects:
-
 CategoryDto c1 = new CategoryDto () {
     CategoryTitle = "Red Widgets",
     CategoryDesc = "Red widgets only",
@@ -380,10 +382,8 @@ CategoryDto c2 = new CategoryDto () {
     CategoryDesc = "Blue widgets only",
     Rate = 0, // Don't bother, this will auto-update once the dependencies are in place
 }.SetObjectAsReady () as CategoryDto;
-`
 
-`
-// And finally the products:
+// And finally the product objects:
 
 PersonDto p1 = new ProductDto () {
     ProductTitle = "Shiny Red Widget",
@@ -396,11 +396,8 @@ PersonDto p2 = new ProductDto () {
     BaseCost = 120,
     TaxComponent = 0, // Don't bother, this will auto-update once the dependencies are in place
 }.SetObjectAsReady () as ProductDto;
-`
 
-`
 // Declare the dependencies:
-
 // Assuming there could be multiple taxes for each category:
 c1.AddPrincipalDependency (t1);
 c1.AddPrincipalDependency (t3);
@@ -413,9 +410,9 @@ p1.AddPrincipalDependency (c1);
 p2.AddPrincipalDependency (c2);
 `
 
-Once you have declared the dependencies, all dependent objects will auto-update as newer versions in a cascading manner. Thus, at the end of all the dependency declarations above, the following objects will have auto-updated: categories c1 and c2, and products p1 and p2. (Just declaring a dependency results in an immediate auto-update for that object and all its dependents.)
+Once you have declared the dependencies, all dependent objects will auto-update as newer versions in a cascading manner. Thus, at the end of all the dependency declarations above, the following objects will have been auto-updated: categories c1 and c2, and products p1 and p2. (Just declaring a dependency results in an immediate auto-update for that object and all its dependents.)
 
-And how should the dependent object update itself?
+And how should a dependent object update itself?
 
 Very simply, the moment your DTO class inherits from the `ObjectDto` class, it needs to override the `OnPrincipalObjectUpdated` method. The dependent object handles its principals' change events in this handler like so:
 
@@ -431,7 +428,7 @@ public ObjectDto OnPrincipalObjectUpdated (ObjectDto updatedPrincipalObj, string
 }
 `
 
-The dependent object is passed along to this notification event, as well as an optional string which can be used for any particular information that you may have wanted to associate with this updation while declaring the dependency.
+The updated principal object is passed along to this notification event, as well as an optional string which may be used for any particular information that may need to be associated with this update action. This optional string is specified while declaring the dependency.
 
 Please note that even if multiple principal objects are modified together owing to changes in their own principal object, either directly or indirectly, each modification will arrive as a separate event to the dependent object.
 
@@ -448,7 +445,7 @@ p2 = (ProductDto) OdCepManager.Versioning.GetHeadVersion (typeof (ProductDto), p
 `
 
 ### Auto-Update Comments
-Naturally, you will not be able to specify comments on auto-updations. During such updates, the library will save useful information about the principal object's type owing to which the change was triggered, as well as its UUID. This can later be examined by the client since these auto-updated changes are saved as object versions along with the auto-generated comments.
+Naturally, you will not be able to specify comments on auto-updations since they happen internally. During such updates, the library will save useful information about the auto-modification, and this includes the principal object's type, as well as its UUID owing to which the change event was triggered. This can later be examined by the client since these auto-updated changes are saved as object versions along with the auto-generated comments.
 
 ### Library & Dependencies
 I have been designing systems for a while now, and as far as possible my endeavor is to hide the complexities of the system from the calling code. This adds to the overall declarative quality of the code (as it were) since the library or system "just works," as indeed it should, without the client having to explicitly specify as much. Along the same lines, I try as far as possible to avoid spillovers of any kind of artifacts from the library into the client code. That said, there are inevitable situations where pragmatism dictates otherwise. ObjectStore is no exception to this as well.
