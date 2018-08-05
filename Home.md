@@ -33,7 +33,8 @@ Sidebar: Please note that this library is still alpha. Which essentially means t
 
 We will use a simple Person data transfer object-type class to demo this concept. To this end, we create a Person DTO class like so:
 
-`[Serializable]
+```csharp
+[Serializable]
 public class PersonDto : ObjectDto {
     public PersonDto () : base ("R") {
     }
@@ -56,7 +57,7 @@ public class PersonDto : ObjectDto {
         return this;
     }
 }
-`
+```
 
 All business data objects that would like to avail of the library need to inherit from the abstract `ObjectDto` class, and send across a `string` to it via the constructor; the string thus sent will be prepended to all the UUIDs (Universally Unique IDs) generated within the `ObjectDto` class. The "universal" in UUID is not really universal though; I deliberately avoided using GUIDs since they are too large and unwieldy for my liking. You can have a look at the `StringUtils` class that contains an explanation of how I generate 12-char unique UUIDs.
 
@@ -68,28 +69,34 @@ Every business data transfer and processing class (I will simply refer to them a
 
 Very simply, in our main program, we can instantiate any `ObjectSto` subclass like so:
 
-`PersonDto person = new PersonDto ();`
+```csharp
+PersonDto person = new PersonDto ();
+```
 
 Or even:
 
-`
+```csharp
 PersonDto person = new PersonDto () {
     FullName = "Abraham Lincoln",
     DoB = new DateTime (1809, 2, 12),
 };
-`
+```
 
 The object is not "ready" yet however, and you can make it ready like so:
 
-`person.SetObjectAsReady ();`
+```csharp
+person.SetObjectAsReady ();
+```
 
 Or alternatively you can even add a comment like so:
 
-`person.SetObjectAsReady ("First commit for Mr. Lincoln!");`
+```csharp
+person.SetObjectAsReady ("First commit for Mr. Lincoln!");
+```
 
 Or to sum it all up in a single expression:
 
-`
+```csharp
 PersonDto person = new PersonDto () {
     FullName = "Abraham Lincoln",
     DoB = new DateTime (1809, 2, 12),
@@ -102,33 +109,35 @@ That's it: the library will save that as the first version of this object. As me
 
 Thenceforth, every single change made to the object will result in a new version of that object getting persisted. For instance, a single change like
 
-`person.FullName = "Thomas Jefferson";`
+```csharp
+person.FullName = "Thomas Jefferson";
+```
 
 will immediately result in the object getting saved as the current object's subsequent version with the `FullName` property taking the value as specified in the main program.
 
 You may also add a comment before making the change like so:
 
-`
+```csharp
 person.VersionComment = "Changing one president's details with another's.";
 person.FullName = "Thomas Jefferson";
-`
+```
 
 And the modification will be saved as the next object version along with the comment as specified.
 
 Of course, there is also the case of a single modification to any object resulting in a state of inconsistency; in our case, for example, the new object version will have saved one president's name with another's birth date. For this, you can do an _atomic modification_ like so:
 
-`
+```csharp
 string comment = "Changing one president's details with another's.";
 bool result = person.ModifyAtomic<PersonDto> (() => {
     person.FullName = "Thomas Jefferson";
     person.DoB = new DateTime (1743, 4, 13);
     return true;
 }, comment);
-`
+```
 
 Or if you have explicitly defined a function for that:
 
-`
+```csharp
 string comment = "Changing one president's details with another's.";
 bool result = person.ModifyAtomic<PersonDto> (ModifyAtomically, comment);
 
@@ -139,7 +148,7 @@ private bool ModifyAtomically (PersonDto person) {
 
     return true;
 }
-`
+```
 
 This will result in an _atomic commit_, that is, the new version of the object will have all the details as specified in the atomic lambda method employed for this.
 
@@ -152,14 +161,16 @@ You can later retrieve:
 
 To this end, you will need to use the static `OdCepManager` class -- which stands for the very imaginatively named _Object Dependency & Cascading Events Propagation Manager_ -- like so. (It should be noted that version indexes for all objects are zero-based.)
 
-`
+```csharp
 // Get 1-eth version:
 PersonDto p1 = (PersonDto) OdCepManager.Versioning.GetNEthVersion (typeof (PersonDto), person.Uuid, 1, out string comment);
-`
+```
 
 Or if you are not interested in the comment:
 
-`PersonDto p1 = (PersonDto) OdCepManager.Versioning.GetNEthVersion (typeof (PersonDto), person.Uuid, 1);`
+```csharp
+PersonDto p1 = (PersonDto) OdCepManager.Versioning.GetNEthVersion (typeof (PersonDto), person.Uuid, 1);
+```
 
 Bear in mind that every single object that you create will bear a UUID string that will be "universally" unique (or at least "universal" insofar as the library is concerned), and that becomes your handle using which you will be able to extricate that object from the library.
 
@@ -169,11 +180,15 @@ Sidebar: I realize that the code looks a bit unwieldy currently with casts getti
 
 You can also get the head version of the object like so:
 
-`PersonDto personHead = (PersonDto) OdCepManager.Versioning.GetHeadVersion (typeof (PersonDto), person.Uuid, out string comment);`
+```csharp
+PersonDto personHead = (PersonDto) OdCepManager.Versioning.GetHeadVersion (typeof (PersonDto), person.Uuid, out string comment);
+```
 
 Or even every single version of it, like so:
 
-`List<KeyValuePair<ObjectDto, string>> versions = OdCepManager.Versioning.GetAllVersions (typeof (PersonDto), person.Uuid);`
+```csharp
+List<KeyValuePair<ObjectDto, string>> versions = OdCepManager.Versioning.GetAllVersions (typeof (PersonDto), person.Uuid);
+```
 
 You will need to iterate through each key/value (dto object/comment) pair to examine each of the versioned objects.
 
@@ -181,12 +196,12 @@ You will need to iterate through each key/value (dto object/comment) pair to exa
 
 We can also have unique indexes of all objects that we create. Thus, we can have multiple objects like so:
 
-`
+```csharp
 PersonDto p1 = new PersonDto () {
     FullName = "Mike";
     DoB = new DateTime.Now,
 }.SetObjectAsReady () as PersonDto;
-`
+```
 
 ***
 Sidebar: It is not a requirement to specify a comment each time you save an object, or should I say when the object is implicitly saved, as in the code samples listed here. In the event that you don't pass along a comment of your own, the library will add its own comments from its internal list of comment templates. More on this later when we talk of object dependencies and cascading event notifications.
@@ -194,7 +209,7 @@ Sidebar: It is not a requirement to specify a comment each time you save an obje
 
 You can then add another `PersonDto` object like so:
 
-`
+```csharp
 PersonDto p2 = new PersonDto () {
     FullName = "Dave";
     DoB = new DateTime.Now,
@@ -206,34 +221,42 @@ PersonDto p3 = new PersonDto () {
 }.SetObjectAsReady () as PersonDto;
 
 // And so on.
-`
+```
 
 However, our DTO's definition explicitly forbids us from having duplicate `FullName` values across more than one object. (See the `Unique` attribute in the `PersonDto` class definition.) Therefore, the following code
 
-`
+```csharp
 PersonDto p4 = new PersonDto () {
     FullName = "Mike";
     DoB = new DateTime.Now,
 }.SetObjectAsReady () as PersonDto;
-`
+```
 
 will complain during runtime, like so:
 
-`System.ArgumentException: Duplicate value for unique property PersonDto.FullName: Mike`
+```csharp
+System.ArgumentException: Duplicate value for unique property PersonDto.FullName: Mike
+```
 
 You may not change the value later to another value which collides with another object with the same value as its unique attribute. Thus,
 
-`p3.FullName = "Mike"; // same value as that of p1.FullName`
+```csharp
+p3.FullName = "Mike"; // same value as that of p1.FullName
+```
 
 will also result in a similar exception.
 
 Of course, if you have modified object p1 like so:
 
-`p1.FullName = "Grace";`
+```csharp
+p1.FullName = "Grace";
+```
 
 you are free to rename person `p3.FullName` to Mike like so:
 
-`p3.FullName = "Mike"; // No worries now`
+```csharp
+p3.FullName = "Mike"; // No worries now
+```
 
 Please note that every ObjectDto class _must_ have exactly one unique property. In case multiple properties have the Unique attribute set, it may result in undefined behaviour.
 
@@ -241,12 +264,12 @@ Please note that every ObjectDto class _must_ have exactly one unique property. 
 
 You can also retrieve an object by querying for a specific value on its unique property like so.
 
-`
+```csharp
 // This line should return the UUID of p2:
 string retrUuid = OdCepManager.Indexing.GetUuidForUniqueValue (typeof (PersonDto), "Dave");
 // Pull out the entire object using its UUID:
 PersonDto retrObj = (PersonDto) OdCepManager.Versioning.GetHeadVersion (typeof (PersonDto), retrUuid);
-`
+```
 
 ### Object Dependencies
 
@@ -260,14 +283,13 @@ Any modification made to a `Tax` object should percolate down to all `Category` 
 
 All three classes are listed below.
 
-`
+```csharp
 [Serializable]
 public class TaxDto : ObjectDto {
     public TaxDto () : base ("T") {
     }
 
     [Unique]
-
     public string TaxTitle { get; set; }
     public decimal Rate { get; set; }
 
@@ -285,9 +307,7 @@ public class TaxDto : ObjectDto {
         return this;
     }
 }
-`
 
-`
 [Serializable]
 public class CategoryDto : ObjectDto {
     public CategoryDto () : base ("C") {
@@ -317,9 +337,7 @@ public class CategoryDto : ObjectDto {
         return this;
     }
 }
-`
 
-`
 [Serializable]
 public class ProductDto : ObjectDto {
     public ProductDto () : base ("P") {
@@ -349,11 +367,11 @@ public class ProductDto : ObjectDto {
         return this;
     }
 }
-`
+```
 
-Once we have created all three classes, we can start declaring their objects like so:
+Once we have created all three classes, we can start declaring their objects, and also declaring their dependencies like so:
 
-`
+```csharp
 // First the tax objects:
 TaxDto t1 = new TaxDto () {
     TaxTitle = "GST for Red Widgets",
@@ -408,7 +426,7 @@ c2.AddPrincipalDependency (t3);
 p1.AddPrincipalDependency (c1);
 
 p2.AddPrincipalDependency (c2);
-`
+```
 
 Once you have declared the dependencies, all dependent objects will auto-update as newer versions in a cascading manner. Thus, at the end of all the dependency declarations above, the following objects will have been auto-updated: categories c1 and c2, and products p1 and p2. (Just declaring a dependency results in an immediate auto-update for that object and all its dependents.)
 
@@ -416,7 +434,7 @@ And how should a dependent object update itself?
 
 Very simply, the moment your DTO class inherits from the `ObjectDto` class, it needs to override the `OnPrincipalObjectUpdated` method. The dependent object handles its principals' change events in this handler like so:
 
-`
+```csharp
 public ObjectDto OnPrincipalObjectUpdated (ObjectDto updatedPrincipalObj, string optionalArg) {
     // Do a downcast after checking object type:
     if (updatedPrincipalObj is CategoryDto) {
@@ -426,7 +444,7 @@ public ObjectDto OnPrincipalObjectUpdated (ObjectDto updatedPrincipalObj, string
 
     return this;
 }
-`
+```
 
 The updated principal object is passed along to this notification event, as well as an optional string which may be used for any particular information that may need to be associated with this update action. This optional string is specified while declaring the dependency.
 
@@ -436,13 +454,13 @@ Post modification, the updated dependent object needs to return its own referenc
 
 Naturally, it would be expected by the client that the object in the running program be internally updated with this head version on auto-modification. Unfortunately, I have still not implemented an in-place update for dependent objects, so you will have to explicitly get the head version from the library as demonstrated in the code below. Admittedly, this does break the declarative nature of the library to some extent.
 
-`
+```csharp
 c1 = (CategoryDto) OdCepManager.Versioning.GetHeadVersion (typeof (CategoryDto), c1.Uuid);
 c2 = (CategoryDto) OdCepManager.Versioning.GetHeadVersion (typeof (CategoryDto), c2.Uuid);
 
 p1 = (ProductDto) OdCepManager.Versioning.GetHeadVersion (typeof (ProductDto), p1.Uuid);
 p2 = (ProductDto) OdCepManager.Versioning.GetHeadVersion (typeof (ProductDto), p2.Uuid);
-`
+```
 
 ### Auto-Update Comments
 Naturally, you will not be able to specify comments on auto-updations since they happen internally. During such updates, the library will save useful information about the auto-modification, and this includes the principal object's type, as well as its UUID owing to which the change event was triggered. This can later be examined by the client since these auto-updated changes are saved as object versions along with the auto-generated comments.
