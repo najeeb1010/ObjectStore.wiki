@@ -509,9 +509,9 @@ A few things to keep in mind:
 ### Licenses, Credits, Attributions
 ObjectStore has been released under the Apache license.
 
-I have used the following 3rd-party libraries in ObjectStore:
-1. [Newtonsoft Json](https://github.com/JamesNK/Newtonsoft.Json) released under the MIT license. You can read [Newtonsoft's license here](https://github.com/JamesNK/Newtonsoft.Json/blob/master/LICENSE.md)
-1. [Fody](https://github.com/Fody/Fody) in ObjectStore. Fody which is also released under the MIT license. You can read [Fody's license here:](https://github.com/Fody/Fody/blob/master/License.txt)
-1. I have used NUnit for the test project, though I am a bit confused about their license. You can read their license(s) [here](https://github.com/nunit/docs/wiki/License), [here](http://nunit.org/docs/2.5.10/license.html), and [here](https://github.com/nunit/nunit/blob/master/LICENSE.txt). However, all their licenses seem to be pretty liberal, so no worries there. (Though I should add that I am not a lawyer, so read it yourself and figure it out.)
+The following 3rd-party libraries have been used in ObjectStore:
+1. [Newtonsoft Json](https://github.com/JamesNK/Newtonsoft.Json), which is released under the MIT license. You can read Newtonsoft's license [here](https://github.com/JamesNK/Newtonsoft.Json/blob/master/LICENSE.md)
+1. [Fody](https://github.com/Fody/Fody), which is also released under the MIT license. You can read Fody's license [here:](https://github.com/Fody/Fody/blob/master/License.txt)
+1. I have used NUnit for the test project, though I am a bit confused about their license. You can read their license(s) [here](https://github.com/nunit/docs/wiki/License), [here](http://nunit.org/docs/2.5.10/license.html), and [here](https://github.com/nunit/nunit/blob/master/LICENSE.txt). However, all their licenses seem to be pretty permissive, so no worries there. (Though I should add that I am not a lawyer, so you will need to read it yourself and figure it out.)
 
 While you are free to use the any of these libraries as you see fit, it should be noted that -- in the interests of legalities -- you are obliged to include all 3rd-party licenses at the link above each time you use any of these libraries or create a derivative product, along with ObjectStore library's license as well, of course.
