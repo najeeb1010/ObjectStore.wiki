@@ -101,7 +101,7 @@ PersonDto person = new PersonDto () {
     FullName = "Abraham Lincoln",
     DoB = new DateTime (1809, 2, 12),
 }.SetObjectAsReady ("First commit for Mr. Lincoln!") as PersonDto;
-`
+```
 
 The method `SetObjectAsReady` returns an `ObjectDto`, hence the need for a cast ("`as PersonDto`").
 
