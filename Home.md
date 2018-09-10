@@ -67,7 +67,7 @@ Every business data transfer and processing class (I will simply refer to them a
 
 ### Creating Object Versions
 
-Very simply, in our main program, we can instantiate any `ObjectSto` subclass like so:
+Very simply, in our main program, we can instantiate any `ObjectDto` subclass like so:
 
 ```csharp
 PersonDto person = new PersonDto ();
