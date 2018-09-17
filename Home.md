@@ -7,11 +7,11 @@ ObjectStore is an _object versioning, dependency management, and cascading event
 
 1. It auto-versions objects as they are created and modified;
 1. It lets the caller create dependencies between objects; &
-1. It propagates modifications made to any object as events down its entire hierarchy of objects that depend on it, each as a separate event to each such dependent object.
+1. It propagates modifications made to any object as events down its entire hierarchy of objects that depend on it, as a separate event to each such dependent object.
 
 The endeavor has been to make the library as **declarative** as possible, which it does more or less without any explicit code on the part of the client. In that sense it is a tad opinionated.
 
-To understand the ObjectStore library better, we will take the example of a simple class ecosystem in an ecommerce scenario as listed below.
+To understand the ObjectStore library better, we will take the example of a simple class ecosystem in an e-commerce scenario as listed below.
 
 1. `Tax`
 1. `Category`
@@ -22,10 +22,6 @@ Other than these classes, we will also be using a couple of other simple classes
 The _Tax_ class encapsulates every thing to do with taxation (or at least to the extent that is required for this library to be demo'ed). Similarly, the _Category_ class represents product categories, while the _Product_ class is a simple analog of an actual product. In this rather simple example, we assume that all categories have one or more taxes associated with them, and every product falls into exactly one category.
 
 We'll next understand each of the three use cases enumerated in the introduction.
-
-***
-Sidebar: Please note that this library is still alpha. Which essentially means that there are still a whole load of bugs lurking around in there, so use it with extreme caution. Unfortunately, I have only so many spare hours and weekends to spare, and it took me around 10 days of my spare time to get it from scratch to its current level of functionality.
-***
 
 ## Section 1. Using the Library
 
