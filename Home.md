@@ -194,7 +194,7 @@ We can also have unique indexes of all objects that we create. Thus, we can have
 
 ```csharp
 PersonDto p1 = new PersonDto () {
-    FullName = "Mike";
+    FullName = "Mike",
     DoB = new DateTime.Now,
 }.SetObjectAsReady () as PersonDto;
 ```
@@ -207,12 +207,12 @@ You can subsequently add another `PersonDto` object as shown below.
 
 ```csharp
 PersonDto p2 = new PersonDto () {
-    FullName = "Dave";
+    FullName = "Dave",
     DoB = new DateTime.Now,
 }.SetObjectAsReady () as PersonDto;
 
 PersonDto p3 = new PersonDto () {
-    FullName = "Maria";
+    FullName = "Maria",
     DoB = new DateTime.Now,
 }.SetObjectAsReady () as PersonDto;
 
@@ -223,7 +223,7 @@ It should be kept in mind that our DTO's definition explicitly forbids us from h
 
 ```csharp
 PersonDto p4 = new PersonDto () {
-    FullName = "Mike";
+    FullName = "Mike",
     DoB = new DateTime.Now,
 }.SetObjectAsReady () as PersonDto;
 ```
