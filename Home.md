@@ -17,9 +17,9 @@ To understand the ObjectStore library better, we will take the example of a simp
 1. `Category`
 1. `Product`
 
-Other than these classes, we will also be using a couple of other simple classes like `Person` and `Student` to understand some of the other concepts embodied in this library.
-
 The _Tax_ class encapsulates every thing to do with taxation (or at least to the extent that is required for this library to be demo'ed). Similarly, the _Category_ class represents product categories, while the _Product_ class is a simple analog of an actual product. In this rather simple example, we assume that all categories have one or more taxes associated with them, and every product falls into exactly one category.
+
+Other than these classes, we will also be using a couple of other simple classes like `Person` and `Student` to understand some of the other concepts embodied in this library.
 
 We'll next understand each of the three use cases enumerated in the introduction.
 
@@ -57,7 +57,7 @@ public class PersonDto : ObjectDto {
 
 All business data objects that would like to avail of the library need to inherit from the abstract `ObjectDto` class, and send across a `string` to it via the constructor; the string thus sent will be prepended to all the UUIDs (Universally Unique IDs) generated within the `ObjectDto` class. The "universal" in UUID is not really universal though; I deliberately avoided using GUIDs since they are too large and unwieldy for my liking. You can have a look at the `StringUtils` class that contains an explanation of how I generate 12-char unique UUIDs.
 
-Don't bother too much about the `OnPrincipalObjectUpdated` method for now. We will talk more it in a latter section on event propagation. However, it has to be borne in mind that every single Dto class that your business case dictates needs to implement this abstract method from the `ObjectDto` class. `OnPrincipalObjectUpdated` declares two parameters, the first being the principal object that is responsible for this method getting called, and the other being any optional string that may have been specified by the client pertaining to that particular dependency. However we're getting ahead of ourselves; more on this later.
+Don't bother too much about the `OnPrincipalObjectUpdated` method for now. We will talk more about it in a latter section on event propagation. However, it has to be borne in mind that every single Dto class that your business case dictates needs to implement this abstract method from the `ObjectDto` class. `OnPrincipalObjectUpdated` declares two parameters, the first being the principal object that is responsible for this method getting called, and the other being any optional string that may have been specified by the client pertaining to that particular dependency. However we're getting ahead of ourselves; more on this later.
 
 Every business data transfer and processing class (I will simply refer to them as _DTOs_ henceforth) also needs to declare a unique property, the value for which will not be duplicated across any object of that class. This property can (currently) be a `string`, an `int`, or just about any other primitive type. In the case of the `PersonDto` class above, we have declared `FullName` to be the unique property for that class.
 
@@ -404,13 +404,13 @@ CategoryDto c2 = new CategoryDto () {
 
 // And finally the product objects:
 
-PersonDto p1 = new ProductDto () {
+ProductDto p1 = new ProductDto () {
     ProductTitle = "Shiny Red Widget",
     BaseCost = 100,
     TaxComponent = 0, // Don't bother, this will auto-update once the dependencies are in place
 }.SetObjectAsReady () as ProductDto;
 
-PersonDto p2 = new ProductDto () {
+ProductDto p2 = new ProductDto () {
     ProductTitle = "Shiny Blue Widget",
     BaseCost = 120,
     TaxComponent = 0, // Don't bother, this will auto-update once the dependencies are in place
