@@ -154,7 +154,7 @@ You can later retrieve:
 1. the head version;
 1. the N-eth version
 
-To this end, you will need to use the static `OdCepManager` class -- which stands for the very imaginatively named _Object Dependency & Cascading Events Propagation Manager_ -- like so. It should be noted that version indexes for all objects are zero-based.
+To this end, you will need to use the static `OdCepManager` class -- which stands for the very imaginatively named _Object Dependency & Cascading Events Propagation Manager_ -- like so. (It should be noted that version indexes for all objects are zero-based.)
 
 ```csharp
 // Get 1-eth version:
@@ -170,7 +170,7 @@ PersonDto p1 = (PersonDto) OdCepManager.Versioning.GetNEthVersion (typeof (Perso
 Bear in mind that every single object that you create will bear a UUID string that will be "universally" unique (or at least "universal" insofar as the library is concerned), and that becomes the object handle using which you will be able to extricate it from the store.
 
 ***
-Sidebar: I realize that the code looks a bit unwieldy currently with casts getting thrown all over the place. I am exploring the possibility of developing a generic version of the library. That however, will be a dramatic change from where it now stands, and will naturally require a significant time commitment from me, which unfortunately is currently in short supply.
+Sidebar: I realize that the code looks a bit unwieldy currently with casts getting thrown all over the place. I am exploring the possibility of developing a generic version of the library. That however, will be a radical change from where it now stands, and will naturally require a significant time commitment from me, which unfortunately is currently in short supply.
 ***
 
 You can also get the head version of the object like so:
